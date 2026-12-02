@@ -45,7 +45,7 @@ TICKERS = {
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
     "Schouw & Co.": "SCHO.CO",
-    "Better Collective": "BETCO DKK.CO",  
+    "Better Collective": "BETCO DKK.CO",
 }
 
 above_ema50 = []   # liste af dicts
