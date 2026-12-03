@@ -134,12 +134,21 @@ for company, ticker in TICKERS.items():
 
         pct_over_ema = (close_today / ema_today - 1) * 100
 
+        # Antal handelsdage i træk med lukkekurs over EMA50
+        days_above = 0
+        for is_above in (close > ema50).values[::-1]:
+            if is_above:
+                days_above += 1
+            else:
+                break
+
         row = {
             "Aktie": company,
             "Ticker": ticker,
             "Kurs": close_today,
             "EMA50": ema_today,
             "Over EMA50 %": pct_over_ema,
+            "Dage over": days_above,
         }
 
         ok_count += 1
@@ -175,7 +184,7 @@ if too_many_errors:
 # ---------- Formatering ----------
 
 def sort_rows(rows):
-    """Aktien længst over EMA50 står øverst."""
+    """Aktien længst over EMA50 (i %) står øverst."""
     return sorted(rows, key=lambda r: r["Over EMA50 %"], reverse=True)
 
 
@@ -185,14 +194,14 @@ def text_table(rows, empty_msg):
 
     header = (
         f"{'Aktie':<28}{'Ticker':<14}"
-        f"{'Kurs':>10}{'EMA50':>10}{'Over EMA50':>13}"
+        f"{'Kurs':>10}{'EMA50':>10}{'Over EMA50':>13}{'Dage over':>11}"
     )
     out = [header, "-" * len(header)]
     for r in sort_rows(rows):
         out.append(
             f"{r['Aktie']:<28}{r['Ticker']:<14}"
             f"{r['Kurs']:>10.2f}{r['EMA50']:>10.2f}"
-            f"{r['Over EMA50 %']:>12.2f}%"
+            f"{r['Over EMA50 %']:>12.2f}%{r['Dage over']:>11d}"
         )
     return "\n".join(out)
 
@@ -212,6 +221,7 @@ def html_table(rows, empty_msg):
         f"<th {th.format(a='right')}>Kurs</th>"
         f"<th {th.format(a='right')}>EMA50</th>"
         f"<th {th.format(a='right')}>Over EMA50</th>"
+        f"<th {th.format(a='right')}>Dage over</th>"
         "</tr>"
     )
     for r in sort_rows(rows):
@@ -222,6 +232,7 @@ def html_table(rows, empty_msg):
             f"<td {td.format(a='right')}>{r['Kurs']:.2f}</td>"
             f"<td {td.format(a='right')}>{r['EMA50']:.2f}</td>"
             f"<td {td.format(a='right')}>{r['Over EMA50 %']:.2f}%</td>"
+            f"<td {td.format(a='right')}>{r['Dage over']}</td>"
             "</tr>"
         )
     html.append("</table>")
