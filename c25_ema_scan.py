@@ -12,7 +12,7 @@ import yfinance as yf
 TICKERS = {
     "A.P. Møller - Mærsk A": "MAERSK-A.CO",
     "A.P. Møller - Mærsk B": "MAERSK-B.CO",
-    "Sydbank": "SYDB.CO",
+    "Sydbank": "ALSYDB.CO",
     "Ambu B": "AMBU-B.CO",
     "Carlsberg B": "CARL-B.CO",
     "Coloplast B": "COLO-B.CO",
