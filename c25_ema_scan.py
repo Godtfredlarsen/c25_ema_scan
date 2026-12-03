@@ -1,8 +1,10 @@
 import os
 import smtplib
+import sys
+import time
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from datetime import datetime
 
 import pandas as pd
 import yfinance as yf
@@ -10,7 +12,7 @@ import yfinance as yf
 TICKERS = {
     "A.P. Møller - Mærsk A": "MAERSK-A.CO",
     "A.P. Møller - Mærsk B": "MAERSK-B.CO",
-    "AL Sydbank": "ALSYDB.CO",
+    "Sydbank": "SYDB.CO",
     "Ambu B": "AMBU-B.CO",
     "Carlsberg B": "CARL-B.CO",
     "Coloplast B": "COLO-B.CO",
@@ -24,18 +26,18 @@ TICKERS = {
     "Jyske Bank": "JYSK.CO",
     "NKT": "NKT.CO",
     "Nordea Bank (DK)": "NDA-DK.CO",
-    "Novo Nordisk": "NOVO-B.CO",
+    "Novo Nordisk B": "NOVO-B.CO",
     "Novonesis B": "NSIS-B.CO",
     "Ørsted": "ORSTED.CO",
     "Pandora": "PNDORA.CO",
     "Rockwool B": "ROCK-B.CO",
+    "Rockwool A": "ROCK-A.CO",
     "Royal Unibrew": "RBREW.CO",
     "Tryg": "TRYG.CO",
     "Vestas Wind Systems": "VWS.CO",
     "Zealand Pharma": "ZEAL.CO",
-    "Rockwool A": "ROCK-A.CO",
-    "H. Lundbeck B": "HLUN B.CO",
-    "H. Lundbeck A": "HLUN A.CO",
+    "H. Lundbeck B": "HLUN-B.CO",
+    "H. Lundbeck A": "HLUN-A.CO",
     "Netcompany": "NETC.CO",
     "Ringkjøbing Landbobank": "RILBA.CO",
     "Scandinavian Tobacco Group": "STG.CO",
@@ -45,49 +47,91 @@ TICKERS = {
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
     "Schouw & Co.": "SCHO.CO",
-    "Better Collective": "BETCO-DKK.CO",
+    "Better Collective": "BETCO.CO",
 }
 
-above_ema50 = []   # liste af dicts
+MIN_DAYS = 60
+
+above_ema50 = []
 crossed_today = []
 errors = []
+last_dates = []
+ok_count = 0
 
-print("Starter C25 EMA50 scan...")
+
+# ---------- Datahentning ----------
+
+def download_all():
+    """Hent alle tickers i ét kald (undgår rate limiting)."""
+    try:
+        return yf.download(
+            list(TICKERS.values()),
+            period="1y",
+            interval="1d",
+            auto_adjust=True,
+            progress=False,
+            group_by="ticker",
+            threads=False,
+        )
+    except Exception as e:
+        print(f"Samlet download fejlede: {e}")
+        return None
+
+
+def close_from_batch(data, ticker):
+    """Træk lukkekurser for én ticker ud af den samlede download."""
+    if data is None or data.empty:
+        return None
+    try:
+        close = data[ticker]["Close"]
+    except (KeyError, TypeError):
+        return None
+    if isinstance(close, pd.DataFrame):
+        close = close.iloc[:, 0]
+    close = close.dropna()
+    return close if not close.empty else None
+
+
+def close_individual(ticker):
+    """Fallback: hent én ticker alene."""
+    try:
+        hist = yf.Ticker(ticker).history(period="1y", interval="1d", auto_adjust=True)
+        if hist is None or hist.empty:
+            return None
+        close = hist["Close"].dropna()
+        return close if not close.empty else None
+    except Exception as e:
+        print(f"Fallback fejlede for {ticker}: {e}")
+        return None
+
+
+print("Starter EMA50 scan...")
+batch = download_all()
 
 for company, ticker in TICKERS.items():
     try:
-        print(f"Scanner {company} ({ticker})")
+        close = close_from_batch(batch, ticker)
 
-        df = yf.download(
-            ticker,
-            period="6mo",
-            interval="1d",
-            auto_adjust=True,
-            progress=False
-        )
+        if close is None:
+            print(f"Prøver fallback for {company} ({ticker})")
+            time.sleep(1)
+            close = close_individual(ticker)
 
-        if df.empty:
-            errors.append(f"{company}: Ingen data modtaget")
+        if close is None:
+            errors.append(f"{company} ({ticker}): Ingen data modtaget")
             continue
 
-        if len(df) < 60:
-            errors.append(f"{company}: For få kursdata")
+        if len(close) < MIN_DAYS:
+            errors.append(f"{company} ({ticker}): For få kursdata ({len(close)} dage)")
             continue
-
-        close = df["Close"]
-
-        if isinstance(close, pd.DataFrame):
-            close = close.iloc[:, 0]
 
         ema50 = close.ewm(span=50, adjust=False).mean()
 
         close_today = float(close.iloc[-1])
         close_yesterday = float(close.iloc[-2])
-
         ema_today = float(ema50.iloc[-1])
         ema_yesterday = float(ema50.iloc[-2])
 
-        # Hvor mange procent kursen er over (+) eller under (-) EMA50
         pct_over_ema = (close_today / ema_today - 1) * 100
 
         row = {
@@ -98,6 +142,9 @@ for company, ticker in TICKERS.items():
             "Over EMA50 %": pct_over_ema,
         }
 
+        ok_count += 1
+        last_dates.append(pd.Timestamp(close.index[-1]).date())
+
         if close_today > ema_today:
             above_ema50.append(row)
 
@@ -105,37 +152,54 @@ for company, ticker in TICKERS.items():
             crossed_today.append(row)
 
     except Exception as e:
-        errors.append(f"{company} ({ticker}): {str(e)}")
+        errors.append(f"{company} ({ticker}): {e}")
+
+
+# ---------- Status ----------
+
+total = len(TICKERS)
+latest_date = max(last_dates) if last_dates else None
+status_line = f"Data hentet for {ok_count} af {total} aktier"
+if latest_date:
+    status_line += f" | Seneste kursdato: {latest_date}"
+
+too_many_errors = ok_count < total / 2
+warning = None
+if too_many_errors:
+    warning = (
+        "ADVARSEL: Over halvdelen af aktierne fejlede. "
+        "Resultatet er IKKE retvisende."
+    )
 
 
 # ---------- Formatering ----------
 
 def sort_rows(rows):
-    """Sorter så aktien længst over EMA50 står øverst."""
+    """Aktien længst over EMA50 står øverst."""
     return sorted(rows, key=lambda r: r["Over EMA50 %"], reverse=True)
 
 
-def text_table(rows):
-    """Tabel i ren tekst med kolonner med fast bredde."""
+def text_table(rows, empty_msg):
     if not rows:
-        return "Ingen aktier fundet"
+        return empty_msg
 
-    header = f"{'Aktie':<18}{'Ticker':<12}{'Kurs':>10}{'EMA50':>10}{'Over EMA50':>13}"
-    line = "-" * len(header)
-    out = [header, line]
+    header = (
+        f"{'Aktie':<28}{'Ticker':<14}"
+        f"{'Kurs':>10}{'EMA50':>10}{'Over EMA50':>13}"
+    )
+    out = [header, "-" * len(header)]
     for r in sort_rows(rows):
         out.append(
-            f"{r['Aktie']:<18}{r['Ticker']:<12}"
+            f"{r['Aktie']:<28}{r['Ticker']:<14}"
             f"{r['Kurs']:>10.2f}{r['EMA50']:>10.2f}"
             f"{r['Over EMA50 %']:>12.2f}%"
         )
     return "\n".join(out)
 
 
-def html_table(rows):
-    """Tabel i HTML."""
+def html_table(rows, empty_msg):
     if not rows:
-        return "<p>Ingen aktier fundet</p>"
+        return f"<p>{empty_msg}</p>"
 
     th = "style='text-align:{a};padding:6px 12px;border-bottom:2px solid #333;background:#f2f2f2;'"
     td = "style='text-align:{a};padding:6px 12px;border-bottom:1px solid #ddd;'"
@@ -165,48 +229,53 @@ def html_table(rows):
 
 
 today = f"{datetime.now():%Y-%m-%d}"
+EMPTY_ABOVE = "Ingen aktier er over EMA50"
+EMPTY_CROSS = "Ingen aktier har krydset op over EMA50 i dag"
 
-# ---------- Tekst-version ----------
-report = []
-report.append(f"C25 EMA50 Scan - {today}")
-report.append("")
-report.append("AKTIER OVER EMA50")
-report.append("=================")
-report.append(text_table(above_ema50))
-report.append("")
-report.append("KRYDSER OP OVER EMA50")
-report.append("=====================")
-report.append(text_table(crossed_today))
-
+# Tekst-version
+report = [f"EMA50 Scan - {today}", status_line]
+if warning:
+    report += ["", warning]
+report += [
+    "",
+    "AKTIER OVER EMA50",
+    "=================",
+    text_table(above_ema50, EMPTY_ABOVE),
+    "",
+    "KRYDSER OP OVER EMA50",
+    "=====================",
+    text_table(crossed_today, EMPTY_CROSS),
+]
 if errors:
-    report.append("")
-    report.append("FEJL")
-    report.append("====")
-    report.extend(errors)
-
+    report += ["", "FEJL", "===="] + errors
 body_text = "\n".join(report)
 
-# ---------- HTML-version ----------
+# HTML-version
 html_parts = [
     "<html><body>",
-    f"<h2>C25 EMA50 Scan - {today}</h2>",
-    "<h3>Aktier over EMA50</h3>",
-    html_table(above_ema50),
-    "<h3>Krydser op over EMA50</h3>",
-    html_table(crossed_today),
+    f"<h2>EMA50 Scan - {today}</h2>",
+    f"<p>{status_line}</p>",
 ]
-
+if warning:
+    html_parts.append(f"<p style='color:#b00020;font-weight:bold;'>{warning}</p>")
+html_parts += [
+    "<h3>Aktier over EMA50</h3>",
+    html_table(above_ema50, EMPTY_ABOVE),
+    "<h3>Krydser op over EMA50</h3>",
+    html_table(crossed_today, EMPTY_CROSS),
+]
 if errors:
     html_parts.append("<h3>Fejl</h3><ul>")
     html_parts.extend(f"<li>{e}</li>" for e in errors)
     html_parts.append("</ul>")
-
 html_parts.append("</body></html>")
 body_html = "\n".join(html_parts)
 
 print(body_text)
 
+
 # ---------- Send mail ----------
+
 EMAIL = "mgl@godtfredlarsen.com"
 TO_EMAIL = "mgl@godtfredlarsen.com"
 PASSWORD = os.environ.get("EMAIL_PASSWORD")
@@ -214,8 +283,12 @@ PASSWORD = os.environ.get("EMAIL_PASSWORD")
 if not PASSWORD:
     raise ValueError("EMAIL_PASSWORD mangler")
 
+subject = f"EMA50 Scan {today}"
+if too_many_errors:
+    subject = "[DATAFEJL] " + subject
+
 msg = MIMEMultipart("alternative")
-msg["Subject"] = f"C25 EMA50 Scan {today}"
+msg["Subject"] = subject
 msg["From"] = EMAIL
 msg["To"] = TO_EMAIL
 
@@ -224,13 +297,16 @@ msg.attach(MIMEText(body_text, "plain", "utf-8"))
 msg.attach(MIMEText(body_html, "html", "utf-8"))
 
 try:
-    server = smtplib.SMTP("send.one.com", 587)
-    server.starttls()
-    server.login(EMAIL, PASSWORD)
-    server.sendmail(EMAIL, TO_EMAIL, msg.as_string())
-    server.quit()
+    with smtplib.SMTP("send.one.com", 587, timeout=30) as server:
+        server.starttls()
+        server.login(EMAIL, PASSWORD)
+        server.sendmail(EMAIL, TO_EMAIL, msg.as_string())
     print("MAIL SENDT ✅")
 except Exception as e:
     print("MAIL FEJL ❌")
     print(str(e))
     raise
+
+# Gør kørslen rød i GitHub, hvis dataene ikke var brugbare
+if too_many_errors:
+    sys.exit(1)
