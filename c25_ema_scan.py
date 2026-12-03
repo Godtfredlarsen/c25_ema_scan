@@ -47,7 +47,7 @@ TICKERS = {
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
     "Schouw & Co.": "SCHO.CO",
-    "Better Collective": "BETCO.CO",
+    "Better Collective": "BETCO-DKK.CO",
 }
 
 MIN_DAYS = 60
