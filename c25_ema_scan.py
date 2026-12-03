@@ -1,3 +1,4 @@
+
 import os
 import smtplib
 import sys
@@ -78,28 +79,26 @@ def download_all():
         return None
 
 
-def close_from_batch(data, ticker):
-    """Træk lukkekurser for én ticker ud af den samlede download."""
+def prices_from_batch(data, ticker):
+    """Træk Open og Close for én ticker ud af den samlede download."""
     if data is None or data.empty:
         return None
     try:
-        close = data[ticker]["Close"]
+        df = data[ticker][["Open", "Close"]]
     except (KeyError, TypeError):
         return None
-    if isinstance(close, pd.DataFrame):
-        close = close.iloc[:, 0]
-    close = close.dropna()
-    return close if not close.empty else None
+    df = df.dropna()
+    return df if not df.empty else None
 
 
-def close_individual(ticker):
+def prices_individual(ticker):
     """Fallback: hent én ticker alene."""
     try:
         hist = yf.Ticker(ticker).history(period="1y", interval="1d", auto_adjust=True)
         if hist is None or hist.empty:
             return None
-        close = hist["Close"].dropna()
-        return close if not close.empty else None
+        df = hist[["Open", "Close"]].dropna()
+        return df if not df.empty else None
     except Exception as e:
         print(f"Fallback fejlede for {ticker}: {e}")
         return None
@@ -110,16 +109,19 @@ batch = download_all()
 
 for company, ticker in TICKERS.items():
     try:
-        close = close_from_batch(batch, ticker)
+        prices = prices_from_batch(batch, ticker)
 
-        if close is None:
+        if prices is None:
             print(f"Prøver fallback for {company} ({ticker})")
             time.sleep(1)
-            close = close_individual(ticker)
+            prices = prices_individual(ticker)
 
-        if close is None:
+        if prices is None:
             errors.append(f"{company} ({ticker}): Ingen data modtaget")
             continue
+
+        close = prices["Close"]
+        open_ = prices["Open"]
 
         if len(close) < MIN_DAYS:
             errors.append(f"{company} ({ticker}): For få kursdata ({len(close)} dage)")
@@ -128,6 +130,7 @@ for company, ticker in TICKERS.items():
         ema50 = close.ewm(span=50, adjust=False).mean()
 
         close_today = float(close.iloc[-1])
+        open_today = float(open_.iloc[-1])
         close_yesterday = float(close.iloc[-2])
         ema_today = float(ema50.iloc[-1])
         ema_yesterday = float(ema50.iloc[-2])
@@ -154,10 +157,13 @@ for company, ticker in TICKERS.items():
         ok_count += 1
         last_dates.append(pd.Timestamp(close.index[-1]).date())
 
-        if close_today > ema_today:
+        # Kursen skal både åbne og lukke over EMA50 for at komme på listen
+        open_and_close_above = open_today > ema_today and close_today > ema_today
+
+        if open_and_close_above:
             above_ema50.append(row)
 
-        if close_yesterday <= ema_yesterday and close_today > ema_today:
+        if close_yesterday <= ema_yesterday and open_and_close_above:
             crossed_today.append(row)
 
     except Exception as e:
