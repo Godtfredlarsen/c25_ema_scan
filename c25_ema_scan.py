@@ -118,3 +118,6 @@ def scan():
 
     print("Starter EMA50 scan...")
     batch = download_all()
+
+if __name__ == "__main__":
+    main()
