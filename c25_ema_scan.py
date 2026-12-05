@@ -63,7 +63,7 @@ TICKERS = {
     "UIE Plc": "UIE.CO",
 #Midt Cap
     "Gubra A/S": "GUBRA.CO",
-    "NTG Nordic Transport Group A/S": "NTG.CO",
+    "NTG A/S": "NTG.CO",
     "InstallatørGruppen": "IG.CO",
     "Matas A/S": "MATAS.CO",
     "SJF Bank A/S": "SJF.CO",
