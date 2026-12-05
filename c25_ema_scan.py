@@ -47,7 +47,7 @@ TICKERS = {
     "Biomar Group A/S": "BIOMAR.CO",
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
-    "DFDS A/S": "DFDS.CO";
+    "DFDS A/S": "DFDS.CO",
     "Embla Medical hf": "EMBLA.CO",
     "H. Lundbeck B": "HLUN-B.CO",
     "H. Lundbeck A": "HLUN-A.CO",
