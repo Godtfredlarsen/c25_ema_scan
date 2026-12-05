@@ -62,28 +62,28 @@ TICKERS = {
     "Schouw & Co.": "SCHO.CO",
     "UIE Plc": "UIE.CO";
 #Midt Cap
-    "Netcompany Group A/S":
-    "Gubra A/S":
-    "NTG Nordic Transport Group A/S":
-    "InstallatørGruppen":
-    "Matas A/S":
-    "SJF Bank A/S":
-    "Skjern Bank A/S":
+    "Netcompany Group A/S": "NETC.CO",
+    "Gubra A/S": "GUBRA.CO",
+    "NTG Nordic Transport Group A/S": "NTG.CO",
+    "InstallatørGruppen": "INSTAL.CO",
+    "Matas A/S": "MATAS.CO",
+    "SJF Bank A/S": "SPKSJF.CO",
+    "Skjern Bank A/S": "SKJE.CO",
     "Better Collective": "BETCO-DKK.CO",
-    "SP Group A/S":
-    "Boozt AB":
-    "Solar A/S":
-    "cBrain A/S":
-    "Trifork Grpuo AG":
-    "Brdr. A&O Johansen A/S B":
-    "MT Højgaard Holding A/S":
-    "Bang & Olufsen A/S":
-    "Columbus A/S":
-    "Lån og Spar Bank A/S":
-    "NNIT A/S":
-    "Djursland Bank A/S":
-    "H+H International A/S":
-    "Danske Andelskassers Bank A/S": 
+    "SP Group A/S": "SPG.CO",
+    "Boozt AB": "BOOZT.CO",
+    "Solar A/S": "SOLAR-B.CO",
+    "cBrain A/S": "CBRAIN.CO",
+    "Trifork Group AG": "TRIFOR.CO",
+    "Brdr. A&O Johansen A/S B": "AOJ-B.CO",
+    "MT Højgaard Holding A/S": "MTHH.CO",
+    "Bang & Olufsen A/S": "BO.CO",
+    "Columbus A/S": "COLUM.CO",
+    "Lån og Spar Bank A/S": "LASP.CO",
+    "NNIT A/S": "NNIT.CO",
+    "Djursland Bank A/S": "DJUR.CO",
+    "H+H International A/S": "HH.CO",
+    "Danske Andelskassers Bank A/S": "DANDEL.CO",
 }
 
 MIN_DAYS = 60
