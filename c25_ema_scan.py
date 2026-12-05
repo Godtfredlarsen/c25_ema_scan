@@ -53,7 +53,7 @@ TICKERS = {
     "H. Lundbeck A": "HLUN-A.CO",
     "Jeudan A/S": "JDAN.CO",
     "Københavns Lufthavne A/S": "KBHL.CO",
-    "Netcompany": "NETC.CO",
+    "Netcompany Group A/S": "NETC.CO",
     "Nordea Bank (DK)": "NDA-DK.CO",
     "Per Aarsleff Holding A/S B": "PAAL-B.CO",
     "Ringkjøbing Landbobank": "RILBA.CO",
@@ -62,7 +62,6 @@ TICKERS = {
     "Schouw & Co.": "SCHO.CO",
     "UIE Plc": "UIE.CO",
 #Midt Cap
-    "Netcompany Group A/S": "NETC.CO",
     "Gubra A/S": "GUBRA.CO",
     "NTG Nordic Transport Group A/S": "NTG.CO",
     "InstallatørGruppen": "IG.CO",
