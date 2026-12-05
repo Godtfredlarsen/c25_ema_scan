@@ -12,11 +12,13 @@ import pandas as pd
 import yfinance as yf
 
 TICKERS = {
+#C25 Aktier
     "A.P. Møller - Mærsk A": "MAERSK-A.CO",
     "A.P. Møller - Mærsk B": "MAERSK-B.CO",
     "Sydbank": "ALSYDB.CO",
     "Ambu B": "AMBU-B.CO",
     "Carlsberg B": "CARL-B.CO",
+    "Carlsberg A": "CARL-A.CO",
     "Coloplast B": "COLO-B.CO",
     "Danske Bank": "DANSKE.CO",
     "Demant": "DEMANT.CO",
@@ -27,29 +29,61 @@ TICKERS = {
     "ISS": "ISS.CO",
     "Jyske Bank": "JYSK.CO",
     "NKT": "NKT.CO",
-    "Nordea Bank (DK)": "NDA-DK.CO",
     "Novo Nordisk B": "NOVO-B.CO",
     "Novonesis B": "NSIS-B.CO",
-    "Ørsted": "ORSTED.CO",
     "Pandora": "PNDORA.CO",
     "Rockwool B": "ROCK-B.CO",
     "Rockwool A": "ROCK-A.CO",
     "Royal Unibrew": "RBREW.CO",
+    "Torm plc A":
     "Tryg": "TRYG.CO",
     "Vestas Wind Systems": "VWS.CO",
     "Zealand Pharma": "ZEAL.CO",
-    "H. Lundbeck B": "HLUN-B.CO",
-    "H. Lundbeck A": "HLUN-A.CO",
-    "Netcompany": "NETC.CO",
-    "Ringkjøbing Landbobank": "RILBA.CO",
-    "Scandinavian Tobacco Group": "STG.CO",
-    "Alm. Brand": "ALMB.CO",
+    "Ørsted": "ORSTED.CO",
+#Large Cap
     "ALK-Abelló B": "ALK-B.CO",
+    "Alm. Brand": "ALMB.CO",
     "Bavarian Nordic": "BAVA.CO",
+    "BioMar Group A/S":
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
+    "DFDS A/S":
+    "Embla Medical hf":
+    "H. Lundbeck B": "HLUN-B.CO",
+    "H. Lundbeck A": "HLUN-A.CO",
+    "Jeudan A/S":
+    "Københavns Lufthavne A/S":
+    "Netcompany": "NETC.CO",
+    "Nordea Bank (DK)": "NDA-DK.CO",
+    "Per Aarsleff Holding A/S B":
+    "Ringkjøbing Landbobank": "RILBA.CO",
+    "Sampo Plc A": 
+    "Scandinavian Tobacco Group": "STG.CO",
     "Schouw & Co.": "SCHO.CO",
+    "UIE Plc":
+#Midt Cap
+    "Netcompany Group A/S":
+    "Gubra A/S":
+    "NTG Nordic Transport Group A/S":
+    "InstallatørGruppen":
+    "Matas A/S":
+    "SJF Bank A/S":
+    "Skjern Bank A/S":
     "Better Collective": "BETCO-DKK.CO",
+    "SP Group A/S":
+    "Boozt AB":
+    "Solar A/S":
+    "cBrain A/S":
+    "Trifork Grpuo AG":
+    "Brdr. A&O Johansen A/S B":
+    "MT Højgaard Holding A/S":
+    "Bang & Olufsen A/S":
+    "Columbus A/S":
+    "Lån og Spar Bank A/S":
+    "NNIT A/S":
+    "Djursland Bank A/S":
+    "H+H International A/S":
+    "Danske Andelskassers Bank A/S": 
 }
 
 MIN_DAYS = 60
