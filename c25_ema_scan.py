@@ -43,7 +43,7 @@ TICKERS = {
 #Large Cap
     "ALK-Abelló B": "ALK-B.CO",
     "Alm. Brand": "ALMB.CO",
-    "Bavarian Nordic": "BAVA.CO",
+    "Bavarian Nordic": "BAVA.CO";
     "BioMar Group A/S": "BIOMAR.CO";
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
