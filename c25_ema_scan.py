@@ -35,7 +35,7 @@ TICKERS = {
     "Rockwool B": "ROCK-B.CO",
     "Rockwool A": "ROCK-A.CO",
     "Royal Unibrew": "RBREW.CO",
-    "Torm plc A":
+    "Torm plc A": "TRMD-A.CO",
     "Tryg": "TRYG.CO",
     "Vestas Wind Systems": "VWS.CO",
     "Zealand Pharma": "ZEAL.CO",
