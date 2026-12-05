@@ -71,7 +71,7 @@ TICKERS = {
     "Skjern Bank A/S": "SKJE.CO",
     "Better Collective": "BETCO-DKK.CO",
     "SP Group A/S": "SPG.CO",
-    "Boozt AB": "BOOZT.CO",
+    "Boozt AB": "BOOZT-DKK.CO",
     "Solar A/S": "SOLAR-B.CO",
     "cBrain A/S": "CBRAIN.CO",
     "Trifork Group AG": "TRIFOR.CO",
