@@ -48,19 +48,19 @@ TICKERS = {
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
     "DFDS A/S": "DFDS.CO";
-    "Embla Medical hf": "EMBLA.CO";
+    "Embla Medical hf": "EMBLA.CO",
     "H. Lundbeck B": "HLUN-B.CO",
     "H. Lundbeck A": "HLUN-A.CO",
-    "Jeudan A/S": "JDAN.CO";
-    "Københavns Lufthavne A/S": "KBHL.CO";
+    "Jeudan A/S": "JDAN.CO",
+    "Københavns Lufthavne A/S": "KBHL.CO",
     "Netcompany": "NETC.CO",
     "Nordea Bank (DK)": "NDA-DK.CO",
-    "Per Aarsleff Holding A/S B": "PAAL-B.CO";
+    "Per Aarsleff Holding A/S B": "PAAL-B.CO",
     "Ringkjøbing Landbobank": "RILBA.CO",
-    "Sampo Plc A": "SAMPO-DKK.CO";
+    "Sampo Plc A": "SAMPO-DKK.CO",
     "Scandinavian Tobacco Group": "STG.CO",
     "Schouw & Co.": "SCHO.CO",
-    "UIE Plc": "UIE.CO";
+    "UIE Plc": "UIE.CO",
 #Midt Cap
     "Netcompany Group A/S": "NETC.CO",
     "Gubra A/S": "GUBRA.CO",
