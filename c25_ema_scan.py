@@ -44,23 +44,23 @@ TICKERS = {
     "ALK-Abelló B": "ALK-B.CO",
     "Alm. Brand": "ALMB.CO",
     "Bavarian Nordic": "BAVA.CO",
-    "BioMar Group A/S":
+    "BioMar Group A/S": "BIOMAR.CO";
     "ChemoMetec": "CHEMM.CO",
     "D/S Norden": "DNORD.CO",
-    "DFDS A/S":
-    "Embla Medical hf":
+    "DFDS A/S": "DFDS.CO";
+    "Embla Medical hf": "EMBLA.CO";
     "H. Lundbeck B": "HLUN-B.CO",
     "H. Lundbeck A": "HLUN-A.CO",
-    "Jeudan A/S":
-    "Københavns Lufthavne A/S":
+    "Jeudan A/S": "JDAN.CO";
+    "Københavns Lufthavne A/S": "KBHL.CO";
     "Netcompany": "NETC.CO",
     "Nordea Bank (DK)": "NDA-DK.CO",
-    "Per Aarsleff Holding A/S B":
+    "Per Aarsleff Holding A/S B": "PAAL-B.CO";
     "Ringkjøbing Landbobank": "RILBA.CO",
-    "Sampo Plc A": 
+    "Sampo Plc A": "SAMPO-DKK.CO";
     "Scandinavian Tobacco Group": "STG.CO",
     "Schouw & Co.": "SCHO.CO",
-    "UIE Plc":
+    "UIE Plc": "UIE.CO";
 #Midt Cap
     "Netcompany Group A/S":
     "Gubra A/S":
