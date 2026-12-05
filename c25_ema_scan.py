@@ -83,7 +83,7 @@ TICKERS = {
     "NNIT A/S": "NNIT.CO",
     "Djursland Bank A/S": "DJUR.CO",
     "H+H International A/S": "HH.CO",
-    "Danske Andelskassers Bank A/S": "DANDEL.CO",
+    "Danske Andelskassers Bank A/S": "DAB.CO",
 }
 
 MIN_DAYS = 60
