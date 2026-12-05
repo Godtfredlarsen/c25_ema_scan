@@ -67,7 +67,7 @@ TICKERS = {
     "NTG Nordic Transport Group A/S": "NTG.CO",
     "InstallatørGruppen": "IG.CO",
     "Matas A/S": "MATAS.CO",
-    "SJF Bank A/S": "SJF.CO.CO",
+    "SJF Bank A/S": "SJF.CO",
     "Skjern Bank A/S": "SKJE.CO",
     "Better Collective": "BETCO-DKK.CO",
     "SP Group A/S": "SPG.CO",
